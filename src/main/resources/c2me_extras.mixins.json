@@ -1,0 +1,30 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "dev.avectus.c2meextras.mixin",
+  "plugin": "dev.avectus.c2meextras.mixin.C2MEExtrasMixinPlugin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "compat.guardvillagers.GuardFinalizeSpawnMixin",
+    "compat.c2me_rewrites_chunk_system.ReadFromDiskUnloadMixin",
+    "compat.c2me_rewrites_chunk_system.ServerChunkCacheUnloadingMixin",
+    "compat.c2me_base.GlobalExecutorsParallelismMixin",
+    "compat.c2me_opts_accel_opencl.OpenCLCGenRegistryMixin",
+    "compat.industrialupgrade.FeaturePlaceLockMixin",
+    "compat.industrialupgrade.WorldGenGasMapMixin",
+    "compat.industrialupgrade.WorldGenVolcanoListMixin",
+    "compat.libx.LazyValueMixin",
+    "compat.environmental.SurfaceSystemLockMixin",
+    "fixes.BeehiveDecoratorMixin",
+    "fixes.EndCityPiecesMixin",
+    "fixes.StructureCheckMixin",
+    "fixes.PersistentEntitySectionManagerMixin",
+    "fixes.DataFixerTypeMixin",
+    "fixes.region.ChunkGeneratorRegionCaptureMixin",
+    "fixes.region.NoiseChunkGeneratorRegionCaptureMixin",
+    "fixes.region.LevelRegionRedirectMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

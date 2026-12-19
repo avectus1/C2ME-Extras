@@ -1,0 +1,60 @@
+modLoader = "javafml"
+loaderVersion = "[4,)"
+license = "MIT"
+
+[[mods]]
+modId = "${mod_id}"
+version = "${mod_version}"
+displayName = "${mod_name}"
+authors = "${mod_authors}"
+description = '''
+Unofficial addon for C2ME (NeoForge): adds a C2ME page to Sodium's video settings, like FastChunkGen's options page.
+Changes are written to config/c2me.toml and apply after restarting the game.
+Also fixes C2ME issues: server freezes on chunk unload (#98), Industrial Upgrade worldgen races (#43),
+OpenCL crashes with Lithosphere (#106), CPU overload with Distant Horizons (#17), and Guard Villagers stalling village generation.
+Includes FastChunkGen's fixes that still apply on 1.21.1: End city ships, structure checks, entity unloading,
+DataFixer hangs, beehives on log-less trees, mods reading the world or its random from worldgen threads,
+LibX lazy values, and Environmental's floating Pine Barrens stone (before 5.1.0).
+Not affiliated with RelativityMC / ishland.
+'''
+
+[[mixins]]
+config = "c2me_extras.mixins.json"
+
+[modproperties.${mod_id}]
+"sodium:config_api_user" = "dev.avectus.c2meextras.client.C2MESodiumOptions"
+
+[[dependencies.${mod_id}]]
+modId = "neoforge"
+type = "required"
+versionRange = "[21.1.0,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.${mod_id}]]
+modId = "minecraft"
+type = "required"
+versionRange = "[${minecraft_version},1.21.2)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.${mod_id}]]
+modId = "c2me"
+type = "required"
+versionRange = "*"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.${mod_id}]]
+modId = "sodium"
+type = "optional"
+versionRange = "[0.8.0,)"
+ordering = "NONE"
+side = "CLIENT"
+
+[[dependencies.${mod_id}]]
+modId = "guardvillagers"
+type = "optional"
+versionRange = "*"
+ordering = "NONE"
+side = "BOTH"

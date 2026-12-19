@@ -17,7 +17,6 @@
     "fixes.BeehiveDecoratorMixin",
     "fixes.EndCityPiecesMixin",
     "fixes.StructureCheckMixin",
-    "fixes.PersistentEntitySectionManagerMixin",
     "fixes.DataFixerTypeMixin",
     "fixes.region.ChunkGeneratorRegionCaptureMixin",
     "fixes.region.NoiseChunkGeneratorRegionCaptureMixin",

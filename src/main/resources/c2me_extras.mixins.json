@@ -8,7 +8,6 @@
     "compat.guardvillagers.GuardFinalizeSpawnMixin",
     "compat.c2me_rewrites_chunk_system.ReadFromDiskUnloadMixin",
     "compat.c2me_rewrites_chunk_system.ServerChunkCacheUnloadingMixin",
-    "compat.c2me_base.GlobalExecutorsParallelismMixin",
     "compat.c2me_opts_accel_opencl.OpenCLCGenRegistryMixin",
     "compat.industrialupgrade.FeaturePlaceLockMixin",
     "compat.industrialupgrade.WorldGenGasMapMixin",

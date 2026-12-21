@@ -20,7 +20,10 @@
     "fixes.DataFixerTypeMixin",
     "fixes.region.ChunkGeneratorRegionCaptureMixin",
     "fixes.region.NoiseChunkGeneratorRegionCaptureMixin",
-    "fixes.region.LevelRegionRedirectMixin"
+    "fixes.region.LevelRegionRedirectMixin",
+    "compat.c2me_opts_dfc.McToAstMixin",
+    "compat.c2me_opts_dfc.BytecodeGenRegistryMixin",
+    "compat.c2me_opts_dfc.DotGenRegistryMixin"
   ],
   "injectors": {
     "defaultRequire": 0

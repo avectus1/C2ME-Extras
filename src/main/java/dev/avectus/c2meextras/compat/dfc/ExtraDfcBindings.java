@@ -24,6 +24,9 @@ import java.util.Optional;
  * changes its classes.
  */
 public final class ExtraDfcBindings {
+    private static final java.util.concurrent.atomic.AtomicBoolean CELLULAR_PLAIN_LOGGED = new java.util.concurrent.atomic.AtomicBoolean();
+    private static final java.util.concurrent.atomic.AtomicBoolean CELLULAR_COMPILED_LOGGED = new java.util.concurrent.atomic.AtomicBoolean();
+
     private ExtraDfcBindings() {
     }
 
@@ -70,7 +73,13 @@ public final class ExtraDfcBindings {
     }
 
     private static void bindEnderscape() {
-        Class<?> type = find("net.bunten.enderscape.registry.EnderscapeDensityFunctionTypes$DistanceFromCenterGradient");
+        // 1.0.x uses net.bunten, the 3.x backport uses net.penumbra; the function is the same.
+        bindEnderscape("net.bunten.enderscape.registry.EnderscapeDensityFunctionTypes$DistanceFromCenterGradient");
+        bindEnderscape("net.penumbra.enderscape.registry.level.EnderscapeDensityFunctionTypes$DistanceFromCenterGradient");
+    }
+
+    private static void bindEnderscape(String className) {
+        Class<?> type = find(className);
         if (type == null) return;
         try {
             Method minDistance = method(type, "minDistance");
@@ -84,7 +93,7 @@ public final class ExtraDfcBindings {
                 } catch (ReflectiveOperationException e) {
                     return new DelegateNode(df);
                 }
-            }, "Enderscape distance_from_center_gradient");
+            }, "Enderscape distance_from_center_gradient (" + type.getName() + ")");
         } catch (Throwable t) {
             C2MEExtras.LOGGER.warn("Enderscape distance_from_center_gradient changed, skipping", t);
         }
@@ -136,8 +145,17 @@ public final class ExtraDfcBindings {
             register(type, df -> {
                 try {
                     Optional<?> cond = (Optional<?>) condition.invoke(df);
-                    // Without a condition there is nothing inside to compile.
-                    if (cond.isEmpty()) return new DelegateNode(df);
+                    // Without a condition there is nothing inside to compile: the cell noise itself
+                    // is plain math that runs the same compiled or not.
+                    if (cond.isEmpty()) {
+                        if (!CELLULAR_PLAIN_LOGGED.getAndSet(true)) {
+                            C2MEExtras.LOGGER.info("Lithostitched cellular without a cell condition found; nothing inside it to compile, so it runs as is");
+                        }
+                        return new DelegateNode(df);
+                    }
+                    if (!CELLULAR_COMPILED_LOGGED.getAndSet(true)) {
+                        C2MEExtras.LOGGER.info("Lithostitched cellular with a cell condition found; compiling its condition function");
+                    }
                     Object c = cond.get();
                     return new DelegateNode(rebuild(df, compile -> {
                         try {

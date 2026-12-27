@@ -15,6 +15,7 @@ public abstract class OpenCLCGenRegistryMixin {
     @Inject(method = "<clinit>", at = @At("RETURN"), require = 0)
     private static void c2me_extras$registerMissingEmitters(CallbackInfo ci) {
         OpenCLExtraEmitters.register();
+        dev.avectus.c2meextras.compat.opencl.LithostitchedOpenCLEmitters.register();
         dev.avectus.c2meextras.compat.dfc.ExtraDfcEmitters.registerOpenCL();
     }
 }

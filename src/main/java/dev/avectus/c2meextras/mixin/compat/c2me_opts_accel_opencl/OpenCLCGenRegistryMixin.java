@@ -16,6 +16,7 @@ public abstract class OpenCLCGenRegistryMixin {
     private static void c2me_extras$registerMissingEmitters(CallbackInfo ci) {
         OpenCLExtraEmitters.register();
         dev.avectus.c2meextras.compat.opencl.LithostitchedOpenCLEmitters.register();
+        dev.avectus.c2meextras.compat.opencl.FastNoiseOpenCLEmitter.register();
         dev.avectus.c2meextras.compat.dfc.ExtraDfcEmitters.registerOpenCL();
     }
 }

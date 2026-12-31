@@ -11,12 +11,15 @@ description = '''
 Unofficial addon for C2ME (NeoForge): adds a C2ME page to Sodium's video settings, like FastChunkGen's options page.
 Changes are written to config/c2me.toml and apply after restarting the game.
 Also fixes C2ME issues: server freezes on chunk unload (#98), Industrial Upgrade worldgen races (#43),
-OpenCL crashes with Lithostitched/Lithosphere functions (#106: sin, cos, sqrt, floor, ceil, shift, mix, select), and Guard Villagers stalling village generation.
+OpenCL crashes with Lithostitched/Lithosphere functions (#106: sin, cos, sqrt, floor, ceil, shift, mix, select, fast_noise), and Guard Villagers stalling village generation.
+Adds an OpenCL page to the C2ME settings and marks options C2ME forced off because of another mod.
 Includes FastChunkGen's fixes that still apply on 1.21.1: End city ships, structure checks,
 DataFixer hangs, beehives on log-less trees, mods reading the world or its random from worldgen threads,
 LibX lazy values, and Environmental's floating Pine Barrens stone (before 5.1.0).
 Lets C2ME's density function compiler handle Enderscape's End gradient and the inner functions of
-Eternal Starlight's smoothed terrain and Lithostitched cellular noise, which it used to skip.
+Eternal Starlight's smoothed terrain and surface height and Lithostitched cellular noise, which it used to skip.
+Remembers terrain heights that structures ask for again and again (same result, less work),
+and stops structure item frames and paintings from logging 'Block-attached entity at invalid position'.
 Not affiliated with RelativityMC / ishland.
 '''
 

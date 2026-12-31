@@ -33,6 +33,7 @@ public final class ExtraDfcBindings {
     public static void register() {
         bindEnderscape();
         bindEternalStarlight();
+        bindEternalStarlightSurfaceHeight();
         bindLithostitched();
     }
 
@@ -119,6 +120,49 @@ public final class ExtraDfcBindings {
             })), "Eternal Starlight smoothed");
         } catch (Throwable t) {
             C2MEExtras.LOGGER.warn("Eternal Starlight smoothed function changed, skipping", t);
+        }
+    }
+
+    /**
+     * Eternal Starlight's surface height: caches per 4x4 column on its own (independent
+     * of evaluation order), and its seven climate/noise inputs are plain density
+     * functions that C2ME can compile. Rebuilt with the same arguments its mapAll uses.
+     */
+    private static void bindEternalStarlightSurfaceHeight() {
+        Class<?> type = find("cn.leolezury.eternalstarlight.common.world.gen.density.SurfaceBiomeHeightFunction");
+        if (type == null) return;
+        try {
+            String[] inner = {"temperature", "humidity", "continentalness", "erosion", "weirdness", "noise", "riverValue"};
+            Method[] innerGetters = new Method[inner.length];
+            for (int i = 0; i < inner.length; i++) innerGetters[i] = method(type, inner[i]);
+            Method biomes = method(type, "biomes");
+            Method rivers = method(type, "rivers");
+            Method minHeight = method(type, "minHeight");
+            Method maxHeight = method(type, "maxHeight");
+            Method bankFade = method(type, "bankFade");
+            Constructor<?> ctor = null;
+            for (Constructor<?> c : type.getDeclaredConstructors()) {
+                if (c.getParameterCount() == 12) ctor = c;
+            }
+            if (ctor == null) throw new NoSuchMethodException("12-argument constructor");
+            ctor.setAccessible(true);
+            Constructor<?> finalCtor = ctor;
+            register(type, df -> new DelegateNode(rebuild(df, compile -> {
+                try {
+                    Object[] args = new Object[12];
+                    args[0] = biomes.invoke(df);
+                    for (int i = 0; i < inner.length; i++) args[1 + i] = compile.apply((DensityFunction) innerGetters[i].invoke(df));
+                    args[8] = rivers.invoke(df);
+                    args[9] = minHeight.invoke(df);
+                    args[10] = maxHeight.invoke(df);
+                    args[11] = bankFade.invoke(df);
+                    return (DensityFunction) finalCtor.newInstance(args);
+                } catch (ReflectiveOperationException e) {
+                    throw new RuntimeException(e);
+                }
+            })), "Eternal Starlight surface height");
+        } catch (Throwable t) {
+            C2MEExtras.LOGGER.warn("Eternal Starlight surface height function changed, skipping", t);
         }
     }
 

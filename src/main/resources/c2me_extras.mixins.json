@@ -23,7 +23,10 @@
     "fixes.region.LevelRegionRedirectMixin",
     "compat.c2me_opts_dfc.McToAstMixin",
     "compat.c2me_opts_dfc.BytecodeGenRegistryMixin",
-    "compat.c2me_opts_dfc.DotGenRegistryMixin"
+    "compat.c2me_opts_dfc.DotGenRegistryMixin",
+    "fixes.height.RandomStateHeightCacheMixin",
+    "fixes.height.NoiseBasedChunkGeneratorHeightCacheMixin",
+    "fixes.StructureTemplateAttachedEntityMixin"
   ],
   "injectors": {
     "defaultRequire": 0

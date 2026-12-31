@@ -32,6 +32,7 @@ public final class C2MESodiumOptions implements ConfigEntryPoint {
     private static final String WORLDGEN_FIXES = "com.ishland.c2me.fixes.worldgen.threading_issues.common.Config";
     private static final String SCHEDULING = "com.ishland.c2me.opts.scheduling.common.Config";
     private static final String GLOBAL_EXECUTORS = "com.ishland.c2me.base.common.GlobalExecutors";
+    private static final String OPENCL = "com.ishland.c2me.opts.accel.opencl.common.Config";
 
     private static final StorageEventHandler SAVE = C2MEConfigFile::flush;
 
@@ -115,6 +116,23 @@ public final class C2MESodiumOptions implements ConfigEntryPoint {
         distance.addOptionGroup(vd);
 
         mod.addPage(general).addPage(worldgen).addPage(distance);
+
+        // ---- Page 4: OpenCL (only with C2ME's OpenCL module) ----
+        if (ModList.get().isLoaded("c2me_opts_accel_opencl")) {
+            OptionPageBuilder opencl = b.createOptionPage().setName(t("page.opencl"));
+            opencl.addOptionGroup(b.createOptionGroup()
+                    .setName(t("group.opencl"))
+                    .addOption(boolOption(b, "opencl_enabled", "openclAccel.enabled", OPENCL, "enabled", true, OptionImpact.HIGH))
+                    .addOption(boolOption(b, "opencl_fallback", "openclAccel.allowIncompatibilityFallback", OPENCL, "allowIncompatibilityFallback", false, OptionImpact.LOW))
+                    .addOption(boolOption(b, "opencl_biomes", "openclAccel.enableBiomesAcceleration", OPENCL, "enableBiomesAcceleration", true, OptionImpact.MEDIUM))
+                    .addOption(boolOption(b, "opencl_low_priority", "openclAccel.lowPriorityQueues", OPENCL, "lowPriorityQueues", true, OptionImpact.LOW)));
+            opencl.addOptionGroup(b.createOptionGroup()
+                    .setName(t("group.opencl_devices"))
+                    .addOption(boolOption(b, "opencl_gpu", "openclAccel.allowGPUDevices", OPENCL, "allowGPUDevices", true, OptionImpact.MEDIUM))
+                    .addOption(boolOption(b, "opencl_cpu", "openclAccel.allowCPUDevices", OPENCL, "allowCPUDevices", false, OptionImpact.MEDIUM))
+                    .addOption(boolOption(b, "opencl_accelerator", "openclAccel.allowAcceleratorDevices", OPENCL, "allowAcceleratorDevices", true, OptionImpact.LOW)));
+            mod.addPage(opencl);
+        }
     }
 
     // ---- builders ----
@@ -125,7 +143,7 @@ public final class C2MESodiumOptions implements ConfigEntryPoint {
         String forced = C2MEConfigFile.forcedReason(key);
 
         BooleanOptionBuilder opt = b.createBooleanOption(id(id))
-                .setName(t("option." + id))
+                .setName(name(id, forced))
                 .setTooltip(tooltip(id, key, forced))
                 .setImpact(impact)
                 .setFlags(OptionFlag.REQUIRES_GAME_RESTART)
@@ -141,9 +159,10 @@ public final class C2MESodiumOptions implements ConfigEntryPoint {
     private static IntegerOptionBuilder intOption(ConfigBuilder b, String id, String key, String rtClass, String rtField,
                                                   int fallback, int min, int max, int step, OptionImpact impact,
                                                   java.util.function.IntFunction<Component> formatter) {
+        String forced = C2MEConfigFile.forcedReason(key);
         IntegerOptionBuilder opt = b.createIntegerOption(id(id))
-                .setName(t("option." + id))
-                .setTooltip(tooltip(id, key, null))
+                .setName(name(id, forced))
+                .setTooltip(tooltip(id, key, forced))
                 .setImpact(impact)
                 .setFlags(OptionFlag.REQUIRES_GAME_RESTART)
                 .setStorageHandler(SAVE)
@@ -152,6 +171,9 @@ public final class C2MESodiumOptions implements ConfigEntryPoint {
                 .setValueFormatter(formatter::apply)
                 .setBinding(v -> C2MEConfigFile.set(key, (long) v),
                         () -> snap(C2MEConfigFile.getLong(key, rtClass, rtField, fallback), min, max, step));
+        if (forced != null) {
+            opt.setEnabled(false);
+        }
         return opt;
     }
 
@@ -219,6 +241,15 @@ public final class C2MESodiumOptions implements ConfigEntryPoint {
         }
         c.append("\n\n").append(Component.translatable("c2me_extras.tooltip.key", key));
         return c;
+    }
+
+    /** Option name, with a visible "(forced)" mark when C2ME locked it because of another mod. */
+    private static Component name(String id, String forcedReason) {
+        MutableComponent n = t("option." + id);
+        if (forcedReason != null) {
+            n.append(" ").append(t("tooltip.forced_mark").withStyle(net.minecraft.ChatFormatting.GOLD));
+        }
+        return n;
     }
 
     private static ResourceLocation id(String path) {
